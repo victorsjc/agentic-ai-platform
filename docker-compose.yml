@@ -1,0 +1,31 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=local
+      - REDIS_URL=redis://redis:6379/0
+      - POSTGRES_DSN=postgresql://agent:secret@postgres:5432/agentdb
+      - LITELLM_MODEL=ollama/llama3.2
+      - LITELLM_BASE_URL=http://host.docker.internal:11434
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - redis
+      - postgres
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=agent
+      - POSTGRES_PASSWORD=secret
+      - POSTGRES_DB=agentdb
+    ports:
+      - "5432:5432"

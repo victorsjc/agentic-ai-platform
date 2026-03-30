@@ -99,7 +99,7 @@ dev = [
 
 eval = [
     # Evaluation
-    "deepeval>=1.5.0",
+    "deepeval>=3.9.0",
 ]
 
 [tool.pytest.ini_options]
