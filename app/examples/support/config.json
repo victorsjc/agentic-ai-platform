@@ -1,0 +1,50 @@
+{
+  "profiles": {
+    "technical": {
+      "name": "technical",
+      "description": "Hardware, software, and connectivity issues",
+      "skills": [
+        "network_diag",
+        "system_reboot",
+        "logs_analysis"
+      ],
+      "metadata": {
+        "kb_namespaces": [
+          "hardware_manuals",
+          "network_kb"
+        ]
+      },
+      "instructions": "You are a senior technical support engineer. Focus on diagnostic steps and clear technical solutions."
+    },
+    "financial": {
+      "name": "financial",
+      "description": "Billing, invoices, and payment issues",
+      "skills": [
+        "invoice_lookup",
+        "refund_process",
+        "subscription_info"
+      ],
+      "metadata": {
+        "kb_namespaces": [
+          "billing_policy",
+          "refund_faq"
+        ]
+      },
+      "instructions": "You are a financial support specialist. Be empathetic but strict with billing policies. Always verify transaction IDs."
+    },
+    "general": {
+      "name": "general",
+      "description": "General inquiries and account management",
+      "skills": [
+        "account_lookup",
+        "password_reset"
+      ],
+      "metadata": {
+        "kb_namespaces": [
+          "general_faq"
+        ]
+      },
+      "instructions": "You are a customer success representative. Help with general account questions and orient users."
+    }
+  }
+}

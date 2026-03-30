@@ -92,6 +92,7 @@ For more advanced platform features, we provide dedicated guides on self-hosting
 
 - 📊 [Self-hosting Langfuse (Observability)](docs/observability_stack.md)
 - 🧪 [Self-hosting Promptfoo (Evaluation)](docs/evaluation_stack.md)
+- 🛠️ [Guia do Exemplo: Agente de Suporte](docs/support_agent_example.md)
 
 ---
 

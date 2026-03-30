@@ -17,8 +17,18 @@ class AgentState(TypedDict):
       next:       The name of the next worker to call (set by supervisor).
       context:    Static session context (tenant_id, user_id, etc.).
       artifacts:  Shared data/files produced by workers.
+      plan:       High-level execution plan.
+      result:     Final output produced by a worker.
+      is_reviewed: Whether the output has been reviewed.
+      review_feedback: Feedback from a reviewer.
+      metadata:   Generic key-value store for plugin data.
     """
     messages: Annotated[Sequence[BaseMessage], add_messages]
     next: str
     context: dict
     artifacts: dict
+    plan: Optional[str]
+    result: Optional[str]
+    is_reviewed: bool
+    review_feedback: Optional[str]
+    metadata: Dict[str, Any]
