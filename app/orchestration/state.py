@@ -2,7 +2,7 @@
 """LangGraph state definition for the multi-agent system."""
 from __future__ import annotations
 
-from typing import Annotated, Sequence, TypedDict
+from typing import Annotated, Any, Dict, Optional, Sequence, TypedDict
 
 from langchain_core.messages import BaseMessage
 from langgraph.graph.message import add_messages

@@ -8,6 +8,7 @@ from app.core.config import get_settings
 from app.cost.budget import BudgetConfig, BudgetEnforcer
 from app.cost.estimator import TokenEstimator
 from app.guardrails.deterministic import DeterministicGuardrail
+from app.guardrails.owasp import InjectionGuardStep, ToolGuardStep, CommunicationGuardStep
 from app.guardrails.pii import PIIGuardrail
 from app.guardrails.pipeline import GuardrailPipeline
 from app.llm.litellm_provider import LiteLLMProvider
@@ -67,10 +68,17 @@ class Container(containers.DeclarativeContainer):
         language=config.provided.guardrails_pii_language,
     )
 
+    owasp_injection = providers.Factory(InjectionGuardStep)
+    owasp_tool = providers.Factory(ToolGuardStep)
+    owasp_communication = providers.Factory(CommunicationGuardStep)
+
     guardrail_pipeline = providers.Singleton(
         GuardrailPipeline,
         steps=providers.List(
             deterministic_guardrail,
+            owasp_injection,
+            owasp_tool,
+            owasp_communication,
             pii_guardrail,
         ),
         mode=config.provided.guardrails_mode,
@@ -80,4 +88,5 @@ class Container(containers.DeclarativeContainer):
     skills_manager = providers.Singleton(
         SkillsManager,
         mcp_client=mcp_client,
+        guardrail_pipeline=guardrail_pipeline,
     )

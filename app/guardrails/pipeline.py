@@ -38,6 +38,17 @@ class GuardrailPipeline:
     async def check_output(self, text: str, context: dict) -> GuardrailResult:
         return await self._run(text, context, phase="output")
 
+    async def check_tool_call(self, tool_name: str, arguments: dict, context: dict) -> GuardrailResult:
+        """New phase for OWASP ASI02 tool validation."""
+        # Convert arguments to string for generic guards or pass as metadata
+        text = f"tool:{tool_name}({arguments})"
+        ctx = {**context, "tool_name": tool_name, "tool_args": arguments}
+        return await self._run(text, ctx, phase="tool_call")
+
+    async def check_inter_agent(self, text: str, context: dict) -> GuardrailResult:
+        """New phase for OWASP ASI07 inter-agent security."""
+        return await self._run(text, context, phase="inter_agent")
+
     async def _run(self, text: str, context: dict, phase: str) -> GuardrailResult:
         current = text
         for step in self.steps:

@@ -6,6 +6,7 @@ import structlog
 from langchain_core.messages import HumanMessage
 from langgraph.prebuilt import create_react_agent
 
+from app.guardrails.pipeline import GuardrailPipeline
 from app.llm.litellm_provider import LiteLLMProvider
 from app.orchestration.state import AgentState
 from app.skills.manager import SkillsManager
@@ -18,6 +19,7 @@ def create_worker(
     skills: SkillsManager,
     name: str,
     system_prompt: str,
+    guardrails: GuardrailPipeline | None = None,
 ):
     """
     Creates a specialized worker node for the LangGraph.
@@ -80,12 +82,27 @@ def create_worker(
         # In a real scenario, we'd use a more robust wrapper like langchain_community.chat_models.ChatLiteLLM
         # but here we keep it integrated with our LiteLLMProvider for cost tracking.
         
+        # 1. Input Guardrail (ASI01, ASI06)
+        if guardrails:
+            # We check the last message or the whole history
+            last_user_msg = next((m for m in reversed(state["messages"]) if m.type == "human"), None)
+            if last_user_msg:
+                res = await guardrails.check_input(last_user_msg.content, {"agent": name})
+                if not res.passed:
+                    return {
+                        "messages": [AIMessage(content=f"SECURITY BLOCK: {res.reason}")],
+                        "next": "supervisor"
+                    }
+
         agent_executor = create_react_agent(model, tools, state_modifier=system_prompt)
-        
         result = await agent_executor.ainvoke(state)
-        
-        # Add a tag to the last message to identify the sender
+
+        # 2. Output Guardrail (ASI05, ASI10)
         last_msg = result["messages"][-1]
+        if guardrails:
+            res = await guardrails.check_output(last_msg.content, {"agent": name})
+            if not res.passed:
+                last_msg.content = f"SECURITY BLOCK (Output): {res.reason}"
         last_msg.content = f"[{name}]: {last_msg.content}"
         
         return {

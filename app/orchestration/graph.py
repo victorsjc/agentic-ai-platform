@@ -25,18 +25,21 @@ def create_agent_graph(container: Container) -> StateGraph:
     # In a real app, these would come from config/registry.
     researcher = create_worker(
         llm, skills, "researcher", 
-        "You are a specialized researcher. Use tools to find information."
+        "You are a specialized researcher. Use tools to find information.",
+        guardrails=guardrail_pipeline
     )
     coder = create_worker(
         llm, skills, "coder", 
-        "You are a specialized coder. Implement logic and fix bugs."
+        "You are a specialized coder. Implement logic and fix bugs.",
+        guardrails=guardrail_pipeline
     )
     
     # 3. Define Supervisor
     supervisor = create_supervisor(
         llm, 
         ["researcher", "coder"],
-        "You are the supervisor of a multi-agent team. Delegate tasks efficiently."
+        "You are the supervisor of a multi-agent team. Delegate tasks efficiently.",
+        guardrails=guardrail_pipeline
     )
     
     # 4. Build Graph

@@ -9,6 +9,7 @@ from langchain_core.messages import SystemMessage
 from langchain_core.output_parsers.openai_functions import JsonOutputFunctionsParser
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 
+from app.guardrails.pipeline import GuardrailPipeline
 from app.llm.litellm_provider import LiteLLMProvider
 from app.orchestration.state import AgentState
 
@@ -19,6 +20,7 @@ def create_supervisor(
     llm: LiteLLMProvider,
     workers: list[str],
     system_prompt: str,
+    guardrails: GuardrailPipeline | None = None,
 ):
     """
     Creates a supervisor node that routes the task between workers.
@@ -57,6 +59,15 @@ def create_supervisor(
 
     async def supervisor_node(state: AgentState) -> dict:
         log.info("supervisor.run", workers=workers)
+
+        # 1. Inter-Agent Guardrail (ASI07)
+        if guardrails:
+            # Check the whole conversation for potential security leaks before routing
+            history_text = "\n".join([f"{m.type}: {m.content}" for m in state["messages"]])
+            res = await guardrails.check_inter_agent(history_text, {"context": "supervisor_routing"})
+            if not res.passed:
+                log.warning("supervisor.security_block", reason=res.reason)
+                return {"next": "__end__", "messages": [SystemMessage(content=f"SECURITY BLOCK: {res.reason}")]}
         
         # We need to bridge to LiteLLM again
         # This time using function calling (tool calling) style
